@@ -32,6 +32,13 @@ export default function TabsLayout() {
           //tabBarIcon: ({ color, size }) => <Ionicons name="person" color={color} size={size} />,
         }}
       />
+      <Tabs.Screen
+        name="prueba-graficas"
+        options={{
+          title: 'PruebaGraficas',
+          //tabBarIcon: ({ color, size }) => <Ionicons name="person" color={color} size={size} />,
+        }}
+      />
     </Tabs>
   );
 }

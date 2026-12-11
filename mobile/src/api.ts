@@ -1,6 +1,8 @@
 import { auth } from './firebase';
+import type { Resumen } from './resumen';
 
 const BASE = process.env.EXPO_PUBLIC_API_URL;
+const TIMEOUT_MS = 15000;
 
 export class ApiError extends Error {
   status: number;
@@ -16,24 +18,47 @@ export async function api<T = any>(ruta: string, opciones: RequestInit = {}): Pr
 
   const token = await usuario.getIdToken(); // Firebase lo renueva solo si expiró
 
+  const controlador = new AbortController();
+  const temporizador = setTimeout(() => controlador.abort(), TIMEOUT_MS);
+
   let res: Response;
   try {
     res = await fetch(`${BASE}${ruta}`, {
       ...opciones,
+      signal: controlador.signal,
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
         ...(opciones.headers || {}),
       },
     });
-  } catch {
+  } catch (e: any) {
+    if (e?.name === 'AbortError') {
+      throw new ApiError(0, 'El servidor tardó demasiado en responder.');
+    }
     throw new ApiError(0, 'No se pudo conectar con el servidor.');
+  } finally {
+    clearTimeout(temporizador);
   }
 
   if (!res.ok) {
     const cuerpo = await res.json().catch(() => null);
     const d = cuerpo?.detail;
-    const detalle = typeof d === 'string'? d: Array.isArray(d) && d[0]?.msg? String(d[0].msg).replace(/^Value error, /, ''): 'Error del servidor.';    throw new ApiError(res.status, detalle);
+    const detalle =
+      typeof d === 'string'
+        ? d
+        : Array.isArray(d) && d[0]?.msg
+        ? String(d[0].msg).replace(/^Value error, /, '')
+        : 'Error del servidor.';
+    throw new ApiError(res.status, detalle);
   }
+
   return res.json();
+}
+
+export async function obtenerResumen(dias: 7 | 14 | 30): Promise<Resumen> {
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  return await api<Resumen>(
+    `/registros/resumen?dias=${dias}&tz=${encodeURIComponent(tz)}`
+  );
 }
