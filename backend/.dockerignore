@@ -2,3 +2,7 @@
 serviceAccountKey.json
 __pycache__
 .venv
+.venv-test
+*.pyc
+serviceAccountKey.json
+scripts
