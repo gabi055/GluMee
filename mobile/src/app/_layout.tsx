@@ -11,6 +11,12 @@ export default function RootLayout() {
   const segmentos = useSegments();
   const router = useRouter();
 
+  // Despierta el servidor de Render al abrir la app
+  useEffect(() => {
+    if (!process.env.EXPO_PUBLIC_API_URL) return;
+    fetch(`${process.env.EXPO_PUBLIC_API_URL}/salud`).catch(() => {});
+  }, []);
+
   useEffect(() => onAuthStateChanged(auth, setUsuario), []);
 
   useEffect(() => {

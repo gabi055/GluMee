@@ -2,7 +2,7 @@ import { auth } from './firebase';
 import type { Resumen } from './resumen';
 
 const BASE = process.env.EXPO_PUBLIC_API_URL;
-const TIMEOUT_MS = 15000;
+const TIMEOUT_MS = 30000;
 
 export class ApiError extends Error {
   status: number;
