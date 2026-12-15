@@ -1,0 +1,11 @@
+# ADR 0005: Endpoint de resumen agrupado por día en la zona del usuario
+- Fecha: 2026-12
+- Decisión: `GET /api/v1/registros/resumen?dias=7|14|30&tz=<zona IANA>` agrega los registros por día calendario en la zona horaria enviada por la app (por defecto `America/Mexico_City`).
+- Reglas:
+  - Devuelve **una entrada por día, incluyendo días sin registros** (ceros y `null`), para que las gráficas no tengan huecos.
+  - Los días sin glucosa devuelven `promedio`, `min` y `max` en `null`. La app no debe dibujarlos como 0 mg/dL.
+  - `dias` solo admite 7, 14 o 30; una zona inválida da 422.
+- Motivo: un registro hecho tarde en la noche debe caer en el día correcto del usuario, no en el día UTC del servidor. Sale del mismo principio que las fechas con zona horaria (ADR 0004).
+- Consecuencias:
+  - Dependencia `tzdata` en `requirements.txt` (necesaria para `zoneinfo` en Windows).
+  - La consulta filtra por `fecha_hora` desde el inicio del primer día y agrupa en memoria. Si crece el volumen de datos, revisar índices y paginación.

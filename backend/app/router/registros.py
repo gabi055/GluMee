@@ -7,13 +7,11 @@ from typing import Optional, Literal
 from fastapi import APIRouter, Depends, HTTPException, Query
 from firebase_admin import firestore
 from google.cloud.firestore_v1.base_query import FieldFilter
-from pydantic import AwareDatetime
 
 from app.auth import get_uid
 from app.modelos import Actividad, Alimentacion, Glucosa, Hidratacion
 
 router = APIRouter(prefix="/registros", tags=["registros"])
-
 
 class TipoRegistro(str, Enum):
     glucosa = "glucosa"
@@ -165,3 +163,14 @@ def listar(
     consulta = consulta.order_by("fecha_hora", direction=firestore.Query.DESCENDING).limit(limite)
 
     return [{"id": d.id, **d.to_dict()} for d in consulta.stream()]
+
+@router.delete("/{tipo}/{registro_id}", status_code=204)
+def borrar_registro(
+    tipo: TipoRegistro,
+    registro_id: str,
+    uid: str = Depends(get_uid),
+):
+    ref = _coleccion(uid, tipo.value).document(registro_id)
+    if not ref.get().exists:
+        raise HTTPException(status_code=404, detail="Registro no encontrado.")
+    ref.delete()
