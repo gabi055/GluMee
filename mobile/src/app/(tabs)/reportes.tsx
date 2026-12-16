@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { View, Text, ScrollView, ActivityIndicator, Pressable } from 'react-native';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { LineChart, BarChart } from 'react-native-gifted-charts';
 import { obtenerResumen } from '../../api';
 import { Resumen, datosGlucosa, datosActividad } from '../../resumen';
@@ -7,28 +8,31 @@ import { Resumen, datosGlucosa, datosActividad } from '../../resumen';
 const OPCIONES: (7 | 14 | 30)[] = [7, 14, 30];
 
 export default function Reportes() {
+  const router = useRouter();
   const [dias, setDias] = useState<7 | 14 | 30>(7);
   const [datos, setDatos] = useState<Resumen | null>(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let activo = true;
-    setCargando(true);
-    setError(null);
-    obtenerResumen(dias)
-      .then(r => activo && setDatos(r))
-      .catch(e => activo && setError(e.message ?? 'No se pudo cargar'))
-      .finally(() => activo && setCargando(false));
-    return () => { activo = false; };
-  }, [dias]);
+  useFocusEffect(
+    useCallback(() => {
+      let activo = true;
+      setCargando(true);
+      setError(null);
+      obtenerResumen(dias)
+        .then(r => activo && setDatos(r))
+        .catch(e => activo && setError(e.message ?? 'No se pudo cargar'))
+        .finally(() => activo && setCargando(false));
+      return () => { activo = false; };
+    }, [dias])
+  );
 
   const hayDatos = datos?.por_dia.some(
     d => d.glucosa.n > 0 || d.actividad_min > 0 || d.hidratacion_ml > 0 || d.comidas.length > 0
   );
 
   return (
-    <ScrollView contentContainerStyle={{ paddingTop: 60, paddingLeft: 15 }}>
+    <ScrollView contentContainerStyle={{ paddingTop: 60, paddingLeft: 15, paddingBottom: 40 }}>
       {/* Selector */}
       <View style={{ flexDirection: 'row', gap: 8, marginBottom: 16 }}>
         {OPCIONES.map(o => (
@@ -72,6 +76,12 @@ export default function Reportes() {
           ))}
         </>
       )}
+
+      <Pressable onPress={() => router.push('../mis-registros')}
+        style={{ marginTop: 32, marginRight: 15, padding: 14, borderRadius: 12,
+                 backgroundColor: '#e5e7eb', alignItems: 'center' }}>
+        <Text style={{ fontWeight: '600' }}>Mis registros (editar o borrar)</Text>
+      </Pressable>
     </ScrollView>
   );
 }
