@@ -53,6 +53,8 @@ export async function api<T = any>(ruta: string, opciones: RequestInit = {}): Pr
     throw new ApiError(res.status, detalle);
   }
 
+  if (res.status === 204) return undefined as T; // DELETE no devuelve cuerpo
+
   return res.json();
 }
 
@@ -61,4 +63,14 @@ export async function obtenerResumen(dias: 7 | 14 | 30): Promise<Resumen> {
   return await api<Resumen>(
     `/registros/resumen?dias=${dias}&tz=${encodeURIComponent(tz)}`
   );
+}
+
+export type TipoRegistro = 'glucosa' | 'alimentacion' | 'actividad' | 'hidratacion';
+
+export async function listarRegistros(tipo: TipoRegistro, limite = 50): Promise<any[]> {
+  return await api<any[]>(`/registros?tipo=${tipo}&limite=${limite}`);
+}
+
+export async function borrarRegistro(tipo: TipoRegistro, id: string): Promise<void> {
+  await api<void>(`/registros/${tipo}/${id}`, { method: 'DELETE' });
 }

@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-//import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 
 export default function TabsLayout() {
   return (
@@ -22,20 +22,13 @@ export default function TabsLayout() {
         name="camara"
         options={{
           title: 'Cámara',
-         // tabBarIcon: ({ color, size }) => <Ionicons name="camera" color={color} size={size} />,
+         //tabBarIcon: ({ color, size }) => <Ionicons name="camera" color={} size={size} />,
         }}
       />
       <Tabs.Screen
         name="perfil"
         options={{
           title: 'Perfil',
-          //tabBarIcon: ({ color, size }) => <Ionicons name="person" color={color} size={size} />,
-        }}
-      />
-      <Tabs.Screen
-        name="prueba-graficas"
-        options={{
-          title: 'PruebaGraficas',
           //tabBarIcon: ({ color, size }) => <Ionicons name="person" color={color} size={size} />,
         }}
       />
